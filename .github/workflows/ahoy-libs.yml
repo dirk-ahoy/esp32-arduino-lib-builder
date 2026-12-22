@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Release-Tag, z. B. v4.0.0-ahoy.1 (leer = nur bauen, kein Release)"
+        description: "Release-Tag, z. B. v4.0.0-ahoy.2 (leer = nur bauen, kein Release)"
         required: false
         default: ""
 
@@ -30,8 +30,8 @@ env:
   # esp_matter: braucht zwingend IPv6, Ahoy nutzt Matter nicht
   AHOY_REMOVE_COMPONENTS: "espressif/esp-modbus espressif/esp_modem espressif/esp_matter"
   # Version im package.json und im Dateinamen
-  PKG_VERSION: "4.0.0+ahoy.1"
-  PKG_FILE_VERSION: "4.0.0-ahoy.1"
+  PKG_VERSION: "4.0.0+ahoy.2"
+  PKG_FILE_VERSION: "4.0.0-ahoy.2"
 
 jobs:
   build:
@@ -122,7 +122,7 @@ jobs:
   release:
     name: Release erstellen
     needs: build
-    if: ${{ github.ref == 'refs/heads/ahoy-4.0.0' && inputs.release_tag == 'v4.0.0-ahoy.1' }}
+    if: ${{ github.ref == 'refs/heads/ahoy-4.0.0' && inputs.release_tag == 'v4.0.0-ahoy.2' }}
     runs-on: ubuntu-latest
     steps:
       - name: Pakete holen
