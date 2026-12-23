@@ -214,6 +214,11 @@ ahoy_configs() {
     echo "$c"
 }
 
+# Use the same preview for a local build and CI. Respect explicit source overrides.
+if [[ -z "$IDF_BRANCH$IDF_TAG$IDF_COMMIT$AR_SOURCE_BRANCH$AR_COMMIT" ]]; then
+    source ./configs/ahoy-preview.sh || exit 1
+fi
+
 export IDF_CCACHE_ENABLE=$CCACHE_ENABLE
 
 # C5 only: after the published idf-libs tree exists, rebuild Matter with the
@@ -386,11 +391,14 @@ else
     source ./tools/config.sh
 fi
 
-# Fixes we cannot wait for upstream on, see patches/idf/README.md.
-# --3way makes a rebuild that already carries them a no-op.
-# Fail loudly on conflict: silently continuing would build (and validate)
-# a mix of patched and pristine sources.
-if ! git -C "$IDF_PATH" apply --3way -q "$AR_PATCHES"/idf/*.diff; then
+# Upstream release/v6.2 parks the 6.1 Bluetooth patches (patches/idf/README.md).
+if [[ "$IDF_TAG" == v6.2-beta1 ]]; then
+    if [[ -n "$EXPECT_IDF" && "$(git -C "$IDF_PATH" rev-parse HEAD)" != "$EXPECT_IDF" ]]; then
+        echo "ERROR: ESP-IDF checkout does not match $IDF_TAG"
+        exit 1
+    fi
+    echo "Skipping IDF 6.1 Bluetooth patches for $IDF_TAG"
+elif ! git -C "$IDF_PATH" apply --3way -q "$AR_PATCHES"/idf/*.diff; then
     echo "ERROR: IDF patches do not apply cleanly (check for conflict markers in $IDF_PATH); resolve them before building."
     exit 1
 fi
